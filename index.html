@@ -788,9 +788,33 @@
     background: rgba(255, 255, 255, 0.94);
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
-    border: 1px solid rgba(0, 122, 255, 0.30);
+    border: 1px solid rgba(0, 122, 255, 0.35);
     border-radius: 18px;
-    box-shadow: 0 8px 30px rgba(0, 122, 255, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.65);
+    animation: khetigram-rgb-glow 9s ease-in-out infinite;
+    box-shadow: 0 8px 30px rgba(0, 122, 255, 0.16), 0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+@keyframes khetigram-rgb-glow {
+    0%, 100% {
+        border-color: rgba(0, 122, 255, 0.42);
+        box-shadow: 0 8px 28px rgba(0, 122, 255, 0.18), 0 0 13px rgba(0, 122, 255, 0.12);
+    }
+    25% {
+        border-color: rgba(139, 92, 246, 0.48);
+        box-shadow: 0 8px 28px rgba(139, 92, 246, 0.18), 0 0 13px rgba(139, 92, 246, 0.12);
+    }
+    50% {
+        border-color: rgba(236, 72, 153, 0.42);
+        box-shadow: 0 8px 28px rgba(236, 72, 153, 0.16), 0 0 13px rgba(236, 72, 153, 0.11);
+    }
+    75% {
+        border-color: rgba(16, 185, 129, 0.42);
+        box-shadow: 0 8px 28px rgba(16, 185, 129, 0.16), 0 0 13px rgba(16, 185, 129, 0.11);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .khetigram-app-bar { animation: none; }
 }
 
 .khetigram-app-inner {
