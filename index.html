@@ -960,7 +960,10 @@
     }
 }
 
-    </style>
+    
+.khetigram-app-bar { text-decoration: none !important; color: inherit; display: block; cursor: pointer; }
+.khetigram-app-bar:focus-visible { outline: 2px solid rgba(0,122,255,0.7); outline-offset: 3px; }
+</style>
 </head>
 <body>
 
@@ -2744,20 +2747,20 @@ return;
     </script>
 
     <!-- KHETIGRAM APP DOWNLOAD BAR -->
-    <div class="khetigram-app-bar">
+    <a class="khetigram-app-bar"
+       href="https://play.google.com/store/apps/details?id=com.ladolakhetigram.khetigram"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="ખેતીગ્રામ એપ ઇન્સ્ટોલ કરો">
         <div class="khetigram-app-inner">
             <div class="khetigram-app-icon">ખે&#x20;</div>
             <div class="khetigram-app-text">
-                <div class="khetigram-app-title">ખેતીગ્રામ એપ ડાઉનલોડ કરો</div>
+                <div class="khetigram-app-title">ખેતીગ્રામ એપ ઇન્સ્ટોલ કરો</div>
                 <div class="khetigram-app-subtitle">બજાર ભાવ અને ખેતીની માહિતી તમારા મોબાઇલમાં</div>
             </div>
-            <a class="khetigram-app-button"
-               href="https://play.google.com/store/apps/details?id=com.ladolakhetigram.khetigram"
-               target="_blank"
-               rel="noopener noreferrer"
-               aria-label="ખેતીગ્રામ એપ ડાઉનલોડ કરો">ડાઉનલોડ</a>
+            <span class="khetigram-app-button">ઇન્સ્ટોલ કરો <span aria-hidden="true">→</span></span>
         </div>
-    </div>
+    </a>
 
 </body>
 </html>
