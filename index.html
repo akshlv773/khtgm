@@ -862,26 +862,69 @@
         }
 
         .khetigram-app-button {
+            position: relative;
+            overflow: hidden;
             flex-shrink: 0;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-height: 38px;
-            padding: 0 15px;
+            gap: 6px;
+            min-height: 40px;
+            padding: 0 17px;
+            border: 1px solid rgba(255, 255, 255, 0.32);
             border-radius: 999px;
-            background: #007AFF;
+            background: linear-gradient(135deg, #087CFF 0%, #0057E7 55%, #1746C8 100%);
             color: #FFFFFF !important;
             text-decoration: none !important;
             font-family: 'Noto Sans Gujarati', sans-serif;
             font-size: 12px;
-            font-weight: 800;
-            box-shadow: 0 3px 10px rgba(0, 122, 255, 0.25);
-            transition: transform 0.15s ease, opacity 0.15s ease;
+            font-weight: 900;
+            letter-spacing: 0.1px;
+            box-shadow: 0 5px 15px rgba(0, 99, 235, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+            animation: khetigram-download-pulse 2.8s ease-in-out infinite;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .khetigram-app-button::before {
+            content: "↓";
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .khetigram-app-button::after {
+            content: "";
+            position: absolute;
+            top: -60%;
+            left: -45%;
+            width: 32%;
+            height: 220%;
+            background: rgba(255, 255, 255, 0.22);
+            transform: rotate(22deg);
+            animation: khetigram-button-shine 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes khetigram-download-pulse {
+            0%, 100% { box-shadow: 0 5px 15px rgba(0, 99, 235, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+            50% { box-shadow: 0 7px 21px rgba(0, 99, 235, 0.46), 0 0 0 4px rgba(0, 122, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+        }
+
+        @keyframes khetigram-button-shine {
+            0%, 65%, 100% { left: -45%; opacity: 0; }
+            72% { opacity: 1; }
+            88% { left: 125%; opacity: 0; }
         }
 
         .khetigram-app-button:active {
-            transform: scale(0.96);
-            opacity: 0.9;
+            transform: scale(0.95);
+            box-shadow: 0 2px 7px rgba(0, 99, 235, 0.28);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .khetigram-app-button,
+            .khetigram-app-button::after { animation: none; }
         }
 
         @media (max-width: 420px) {
