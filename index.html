@@ -2158,6 +2158,7 @@
         // KHETIGRAM PREMIUM CROP REPORT EXPORT
         // ==========================================
         const KHETIGRAM_APP_URL = 'https://akshlv773.github.io/khtgm/';
+        const KHETIGRAM_PLAYSTORE_URL = 'https://play.google.com/store/apps/details?id=com.ladolakhetigram.khetigram';
 
         function escapeReportHtml(value) {
             return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
@@ -2279,7 +2280,7 @@
                     const drawH = sliceH * pageW / result.canvas.width;
                     doc.addImage(data, 'JPEG', 0, 0, pageW, drawH, undefined, 'FAST');
                     if (y + sliceH >= result.canvas.height) {
-                        doc.link(12, Math.max(8, drawH - 24), 186, 18, { url: KHETIGRAM_APP_URL });
+                        doc.link(12, Math.max(8, drawH - 24), 186, 18, { url: KHETIGRAM_PLAYSTORE_URL });
                     }
                     y += sliceH; page++;
                 }
@@ -2294,7 +2295,7 @@
             try {
                 const result = await createSelectedCropReportBlob();
                 const file = new File([result.blob], 'KhetiGram-Crop-Prices.png', { type:'image/png' });
-                const shareText = result.cropName + ' ના આજના માર્કેટ યાર્ડ ભાવ\nખેતીગ્રામ: ' + KHETIGRAM_APP_URL;
+                const shareText = result.cropName + ' ના આજના માર્કેટ યાર્ડ ભાવ\nખેતીગ્રામ એપ ડાઉનલોડ કરો: ' + KHETIGRAM_PLAYSTORE_URL;
                 if (navigator.share && navigator.canShare && navigator.canShare({ files:[file] })) {
                     await navigator.share({ files:[file], title:'ખેતીગ્રામ - ' + result.cropName, text:shareText });
                 } else {
