@@ -1108,14 +1108,11 @@
                     <!-- Compact Price Rows -->
                     <div id="compactPriceListContainer"></div>
 
-                    <!-- Selected crop image export actions -->
-                    <div id="cropReportActions" style="display:flex; gap:8px; padding:12px; border-top:1px solid #E8EDF3; background:#FFFFFF;">
-                        <button type="button" id="downloadCropReportBtn" style="flex:1; min-height:42px; border-radius:12px; background:#EAF3FF; color:#075EAA; font-size:12px; font-weight:800; padding:9px 10px;">
-                            ⬇ ઇમેજ ડાઉનલોડ
-                        </button>
-                        <button type="button" id="shareCropReportBtn" style="flex:1; min-height:42px; border-radius:12px; background:#168A45; color:#FFFFFF; font-size:12px; font-weight:800; padding:9px 10px;">
-                            WhatsApp પર શેર કરો
-                        </button>
+                    <!-- Premium KhetiGram report export actions -->
+                    <div id="cropReportActions" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px;border-top:1px solid #E8EDF3;background:#FFFFFF;">
+                        <button type="button" id="downloadCropReportBtn" style="min-height:48px;border-radius:14px;background:#EAF3FF;color:#075EAA;font-size:12px;font-weight:800;padding:9px 6px;">⬇ ઇમેજ</button>
+                        <button type="button" id="downloadCropPdfBtn" style="min-height:48px;border-radius:14px;background:#F2F2F7;color:#27364A;font-size:12px;font-weight:800;padding:9px 6px;">📄 PDF</button>
+                        <button type="button" id="shareCropReportBtn" style="min-height:48px;border-radius:14px;background:#168A45;color:#FFFFFF;font-size:12px;font-weight:800;padding:9px 6px;">WhatsApp શેર</button>
                     </div>
 
                     <!-- Empty State -->
@@ -2158,26 +2155,31 @@
 
 
         // ==========================================
-        // SELECTED CROP: COMPLETE PRICE REPORT IMAGE
-        // Uses every filtered record, not only the visible pagination page.
+        // KHETIGRAM PREMIUM CROP REPORT EXPORT
         // ==========================================
+        const KHETIGRAM_APP_URL = 'https://akshlv773.github.io/khtgm/';
+
         function escapeReportHtml(value) {
             return String(value == null ? '' : value).replace(/[&<>"']/g, ch => ({
                 '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
             }[ch]));
         }
 
-        function loadHtml2Canvas() {
-            if (window.html2canvas) return Promise.resolve(window.html2canvas);
-            if (window.__kgHtml2CanvasPromise) return window.__kgHtml2CanvasPromise;
-            window.__kgHtml2CanvasPromise = new Promise((resolve, reject) => {
+        function loadReportLibrary(name, src, globalName) {
+            if (window[globalName]) return Promise.resolve(window[globalName]);
+            if (window['__kg_' + name + 'Promise']) return window['__kg_' + name + 'Promise'];
+            window['__kg_' + name + 'Promise'] = new Promise((resolve, reject) => {
                 const script = document.createElement('script');
-                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-                script.onload = () => window.html2canvas ? resolve(window.html2canvas) : reject(new Error('Image library unavailable'));
-                script.onerror = () => reject(new Error('Image library could not be loaded. Check your internet connection.'));
+                script.src = src;
+                script.onload = () => window[globalName] ? resolve(window[globalName]) : reject(new Error(name + ' library unavailable'));
+                script.onerror = () => reject(new Error(name + ' library could not be loaded. Check your internet connection.'));
                 document.head.appendChild(script);
             });
-            return window.__kgHtml2CanvasPromise;
+            return window['__kg_' + name + 'Promise'];
+        }
+
+        function loadHtml2Canvas() {
+            return loadReportLibrary('html2canvas', 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js', 'html2canvas');
         }
 
         async function createSelectedCropReportBlob() {
@@ -2190,104 +2192,117 @@
             const cropName = getGujaratiCropName(sample.commodity);
             const dateLabel = sample.arrival_date || isoToDDMMYYYY(state.selectedDateISO);
             const unitLabel = state.priceDivisor === 5 ? '₹ / મણ' : '₹ / ક્વિન્ટલ';
-
             const report = document.createElement('div');
             report.setAttribute('lang', 'gu');
-            report.style.cssText = "position:fixed;left:-10000px;top:0;width:1000px;padding:34px;background:#F3F7FB;color:#1C1C1E;font-family:'Noto Sans Gujarati',Arial,sans-serif;z-index:-1;";
+            report.style.cssText = "position:fixed;left:-12000px;top:0;width:1000px;padding:30px;background:#F2F5FA;color:#172033;font-family:'Noto Sans Gujarati',Arial,sans-serif;z-index:-1;";
             const rows = records.map((rec, index) => {
                 const yard = formatYardDisplayName(rec.market, rec.district);
                 const district = getGujaratiPlaceName(rec.district);
                 const variety = getGujaratiVariety(rec.variety);
                 const rowDate = rec.arrival_date || isoToDDMMYYYY(state.selectedDateISO);
-                return '<tr style="background:' + (index % 2 ? '#F5F8FC' : '#FFFFFF') + ';">' +
-                    '<td style="padding:13px 12px;border-bottom:1px solid #E5EAF0;font-size:17px;font-weight:700;color:#263445;">' +
-                    escapeReportHtml(yard) + ' યાર્ડ<div style="font-size:13px;font-weight:500;color:#718096;margin-top:4px;">' +
+                return '<tr style="background:' + (index % 2 ? '#F7F9FC' : '#FFFFFF') + ';">' +
+                    '<td style="padding:14px 13px;border-bottom:1px solid #E9EEF5;font-size:17px;font-weight:750;color:#243247;">' +
+                    escapeReportHtml(yard) + ' યાર્ડ<div style="font-size:12px;font-weight:500;color:#8290A3;margin-top:5px;">' +
                     escapeReportHtml(district) + ' • ' + escapeReportHtml(rowDate) + '</div><div style="font-size:13px;color:#64748B;margin-top:3px;">' +
                     escapeReportHtml(variety) + '</div></td>' +
-                    '<td style="padding:13px 8px;text-align:right;border-bottom:1px solid #E5EAF0;font-size:17px;color:#667085;">₹' + escapeReportHtml(formatPrice(rec.min_price)) + '</td>' +
-                    '<td style="padding:13px 8px;text-align:right;border-bottom:1px solid #E5EAF0;font-size:17px;font-weight:800;color:#1769AA;">₹' + escapeReportHtml(formatPrice(rec.modal_price)) + '</td>' +
-                    '<td style="padding:13px 8px;text-align:right;border-bottom:1px solid #E5EAF0;font-size:17px;font-weight:700;color:#27834A;">₹' + escapeReportHtml(formatPrice(rec.max_price)) + '</td></tr>';
+                    '<td style="padding:14px 8px;text-align:right;border-bottom:1px solid #E9EEF5;font-size:17px;color:#68778B;">₹' + escapeReportHtml(formatPrice(rec.min_price)) + '</td>' +
+                    '<td style="padding:14px 8px;text-align:right;border-bottom:1px solid #E9EEF5;font-size:18px;font-weight:900;color:#0874D1;">₹' + escapeReportHtml(formatPrice(rec.modal_price)) + '</td>' +
+                    '<td style="padding:14px 8px;text-align:right;border-bottom:1px solid #E9EEF5;font-size:17px;font-weight:800;color:#16834B;">₹' + escapeReportHtml(formatPrice(rec.max_price)) + '</td></tr>';
             }).join('');
 
+            const logoSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="76" height="76" viewBox="0 0 76 76"><defs><linearGradient id="kg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#28B879"/><stop offset="1" stop-color="#0875C9"/></linearGradient></defs><rect width="76" height="76" rx="22" fill="url(#kg)"/><path d="M38 55V31M38 39C24 39 20 29 21 20c12 0 19 6 17 19ZM39 34c0-12 8-19 19-19 1 12-6 20-19 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 57h22" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
             report.innerHTML =
-                '<div style="background:#FFFFFF;border-radius:22px;overflow:hidden;border:1px solid #E3EAF2;">' +
-                '<div style="padding:26px 28px;background:linear-gradient(135deg,#075EAA,#168A55);color:#FFFFFF;">' +
-                '<div style="font-size:15px;font-weight:700;opacity:.95;">ખેતીગ્રામ • ગુજરાત માર્કેટ યાર્ડ ભાવ</div>' +
-                '<div style="font-size:32px;font-weight:900;margin-top:12px;">' + escapeReportHtml(cropName) + '</div>' +
-                '<div style="font-size:15px;margin-top:7px;">તારીખ: ' + escapeReportHtml(dateLabel) + '　 |　 કુલ ' + records.length + ' માર્કેટ યાર્ડના ભાવ</div></div>' +
-                '<div style="padding:18px 22px 8px;"><div style="font-size:14px;color:#64748B;font-weight:700;">સંપૂર્ણ પાક ભાવ યાદી　•　' + unitLabel + '</div></div>' +
-                '<table style="width:100%;border-collapse:collapse;table-layout:fixed;"><thead><tr style="background:#EAF1F8;color:#526174;">' +
-                '<th style="width:52%;padding:13px 12px;text-align:left;font-size:14px;">માર્કેટ યાર્ડ / જાત</th>' +
-                '<th style="width:16%;padding:13px 6px;text-align:right;font-size:14px;">ઓછો</th>' +
-                '<th style="width:16%;padding:13px 6px;text-align:right;font-size:14px;">સરેરાશ</th>' +
-                '<th style="width:16%;padding:13px 6px;text-align:right;font-size:14px;">ઊંચો</th>' +
+                '<div style="background:#FFFFFF;border-radius:28px;overflow:hidden;border:1px solid #E5EAF1;box-shadow:0 12px 35px rgba(31,52,78,.08);">' +
+                '<div style="padding:28px 30px;background:linear-gradient(125deg,#0D3158 0%,#0875A8 56%,#168653 100%);color:#FFFFFF;">' +
+                '<div style="display:flex;align-items:center;gap:16px;">' + logoSvg +
+                '<div><div style="font-size:28px;font-weight:900;letter-spacing:.2px;">ખેતીગ્રામ</div><div style="font-size:13px;font-weight:600;opacity:.9;letter-spacing:1px;">KHETIGRAM • GUJARAT MARKET PRICES</div></div></div>' +
+                '<div style="height:1px;background:rgba(255,255,255,.25);margin:24px 0 20px;"></div>' +
+                '<div style="font-size:14px;font-weight:700;opacity:.86;">આજનો પાક ભાવ અહેવાલ</div>' +
+                '<div style="font-size:38px;font-weight:900;margin-top:6px;">' + escapeReportHtml(cropName) + '</div>' +
+                '<div style="font-size:15px;margin-top:9px;opacity:.95;">તારીખ: ' + escapeReportHtml(dateLabel) + '　 •　 ' + records.length + ' માર્કેટ યાર્ડ</div></div>' +
+                '<div style="padding:22px 24px 10px;display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:17px;font-weight:850;color:#25364B;">માર્કેટ યાર્ડ પ્રમાણે ભાવ</div><div style="font-size:12px;color:#8390A2;margin-top:4px;">સંપૂર્ણ યાદી • ' + unitLabel + '</div></div><div style="padding:8px 12px;border-radius:20px;background:#EDF7F1;color:#16834B;font-size:12px;font-weight:800;">LIVE MARKET DATA</div></div>' +
+                '<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px;"><thead><tr style="background:#F0F4F9;color:#617187;">' +
+                '<th style="width:49%;padding:14px 13px;text-align:left;font-size:13px;">માર્કેટ યાર્ડ / જાત</th>' +
+                '<th style="width:17%;padding:14px 5px;text-align:right;font-size:13px;">ઓછો</th>' +
+                '<th style="width:17%;padding:14px 5px;text-align:right;font-size:13px;">સરેરાશ</th>' +
+                '<th style="width:17%;padding:14px 5px;text-align:right;font-size:13px;">ઊંચો</th>' +
                 '</tr></thead><tbody>' + rows + '</tbody></table>' +
-                '<div style="padding:18px 24px;background:#FFFFFF;color:#718096;font-size:12px;text-align:center;">ખેતીગ્રામ • ખેડૂત માટે બજાર ભાવની માહિતી</div></div>';
+                '<div style="margin:22px 24px 0;padding:18px 0;border-top:1px solid #E9EEF5;display:flex;justify-content:space-between;align-items:center;">' +
+                '<div><div style="font-size:14px;font-weight:850;color:#243247;">ખેતીગ્રામ એપ ખોલો</div><div style="font-size:12px;color:#0875C9;margin-top:5px;">' + KHETIGRAM_APP_URL + '</div></div>' +
+                '<div style="font-size:12px;color:#8390A2;font-weight:700;">ખેડૂત માટે વિશ્વસનીય ભાવ માહિતી</div></div>' +
+                '<div style="padding:15px 20px;background:#F7F9FC;color:#8491A3;font-size:11px;text-align:center;">આ અહેવાલ ખેતીગ્રામ વેબ એપમાંથી બનાવવામાં આવ્યો છે • ' + KHETIGRAM_APP_URL + '</div></div>';
             document.body.appendChild(report);
-
             try {
                 if (document.fonts && document.fonts.ready) await document.fonts.ready;
-                const canvas = await html2canvas(report, {
-                    scale: 2, backgroundColor: '#F3F7FB', useCORS: true,
-                    logging: false, windowWidth: 1100, width: 1000
-                });
+                const canvas = await html2canvas(report, { scale:2, backgroundColor:'#F2F5FA', useCORS:true, logging:false, windowWidth:1060, width:1000 });
                 const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
                 if (!blob) throw new Error('PNG image could not be created.');
-                return { blob, cropName };
-            } finally {
-                report.remove();
-            }
+                return { blob, canvas, cropName };
+            } finally { report.remove(); }
+        }
+
+        function downloadReportBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url; link.download = filename;
+            document.body.appendChild(link); link.click(); link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 30000);
         }
 
         async function downloadSelectedCropReport() {
             const btn = document.getElementById('downloadCropReportBtn');
-            if (btn) { btn.disabled = true; btn.textContent = 'ઇમેજ બની રહી છે…'; }
+            if (btn) { btn.disabled = true; btn.textContent = 'બની રહ્યું છે…'; }
             try {
                 const result = await createSelectedCropReportBlob();
-                const url = URL.createObjectURL(result.blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = 'KhetiGram-Crop-Prices.png';
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                setTimeout(() => URL.revokeObjectURL(url), 30000);
-            } catch (error) {
-                alert(error.message || 'ઇમેજ ડાઉનલોડ થઈ શકી નથી.');
-            } finally {
-                if (btn) { btn.disabled = false; btn.textContent = '⬇ ઇમેજ ડાઉનલોડ'; }
-            }
+                downloadReportBlob(result.blob, 'KhetiGram-' + result.cropName + '-Prices.png');
+            } catch (error) { alert(error.message || 'ઇમેજ ડાઉનલોડ થઈ શકી નથી.'); }
+            finally { if (btn) { btn.disabled = false; btn.textContent = '⬇ ઇમેજ'; } }
+        }
+
+        async function downloadSelectedCropPdf() {
+            const btn = document.getElementById('downloadCropPdfBtn');
+            if (btn) { btn.disabled = true; btn.textContent = 'PDF બની રહ્યું છે…'; }
+            try {
+                const result = await createSelectedCropReportBlob();
+                const jsPDF = await loadReportLibrary('jspdf', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'jspdf');
+                const doc = new jsPDF.jsPDF({ orientation:'portrait', unit:'mm', format:'a4', compress:true });
+                const pageW = 210, pageH = 297;
+                const pagePixelH = Math.floor(result.canvas.width * pageH / pageW);
+                let y = 0, page = 0;
+                while (y < result.canvas.height) {
+                    if (page > 0) doc.addPage();
+                    const sliceH = Math.min(pagePixelH, result.canvas.height - y);
+                    const slice = document.createElement('canvas');
+                    slice.width = result.canvas.width; slice.height = sliceH;
+                    slice.getContext('2d').drawImage(result.canvas, 0, y, result.canvas.width, sliceH, 0, 0, result.canvas.width, sliceH);
+                    const data = slice.toDataURL('image/jpeg', 0.94);
+                    const drawH = sliceH * pageW / result.canvas.width;
+                    doc.addImage(data, 'JPEG', 0, 0, pageW, drawH, undefined, 'FAST');
+                    if (y + sliceH >= result.canvas.height) {
+                        doc.link(12, Math.max(8, drawH - 24), 186, 18, { url: KHETIGRAM_APP_URL });
+                    }
+                    y += sliceH; page++;
+                }
+                doc.save('KhetiGram-' + result.cropName + '-Prices.pdf');
+            } catch (error) { alert(error.message || 'PDF ડાઉનલોડ થઈ શક્યું નથી.'); }
+            finally { if (btn) { btn.disabled = false; btn.textContent = '📄 PDF'; } }
         }
 
         async function shareSelectedCropReport() {
             const btn = document.getElementById('shareCropReportBtn');
-            if (btn) { btn.disabled = true; btn.textContent = 'તૈયાર થઈ રહ્યું છે…'; }
+            if (btn) { btn.disabled = true; btn.textContent = 'તૈયાર થાય છે…'; }
             try {
                 const result = await createSelectedCropReportBlob();
-                const file = new File([result.blob], 'KhetiGram-Crop-Prices.png', { type: 'image/png' });
-                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                    await navigator.share({
-                        files: [file],
-                        title: 'ખેતીગ્રામ - ' + result.cropName,
-                        text: result.cropName + ' ના માર્કેટ યાર્ડ ભાવ'
-                    });
+                const file = new File([result.blob], 'KhetiGram-Crop-Prices.png', { type:'image/png' });
+                const shareText = result.cropName + ' ના આજના માર્કેટ યાર્ડ ભાવ\nખેતીગ્રામ: ' + KHETIGRAM_APP_URL;
+                if (navigator.share && navigator.canShare && navigator.canShare({ files:[file] })) {
+                    await navigator.share({ files:[file], title:'ખેતીગ્રામ - ' + result.cropName, text:shareText });
                 } else {
-                    const url = URL.createObjectURL(result.blob);
-                    const link = document.createElement('a');
-                    link.href = url;
-                    link.download = 'KhetiGram-Crop-Prices.png';
-                    document.body.appendChild(link);
-                    link.click();
-                    link.remove();
-                    setTimeout(() => URL.revokeObjectURL(url), 30000);
-                    window.open('https://wa.me/?text=' + encodeURIComponent(result.cropName + ' ના માર્કેટ યાર્ડ ભાવનો ઇમેજ રિપોર્ટ ડાઉનલોડ કર્યો છે. કૃપા કરીને ઇમેજ જોડો.'), '_blank', 'noopener');
-                    alert('આ બ્રાઉઝરમાં સીધી image sharing ઉપલબ્ધ નથી. PNG ડાઉનલોડ થઈ છે; WhatsApp માં તેને જોડો.');
+                    window.open('https://wa.me/?text=' + encodeURIComponent(shareText), '_blank', 'noopener');
+                    alert('આ ડિવાઇસમાં સીધી ઇમેજ જોડવાની સુવિધા ઉપલબ્ધ નથી. WhatsApp માં એપ લિંક સાથે સંદેશ ખુલશે; ઇમેજ શેર કરવા પહેલાં PNG ડાઉનલોડ વિકલ્પ વાપરો.');
                 }
-            } catch (error) {
-                if (error.name !== 'AbortError') alert(error.message || 'WhatsApp પર શેર થઈ શક્યું નથી.');
-            } finally {
-                if (btn) { btn.disabled = false; btn.textContent = 'WhatsApp પર શેર કરો'; }
-            }
+            } catch (error) { if (error.name !== 'AbortError') alert(error.message || 'WhatsApp પર શેર થઈ શક્યું નથી.'); }
+            finally { if (btn) { btn.disabled = false; btn.textContent = 'WhatsApp શેર'; } }
         }
 
         function renderCards() {
@@ -2791,6 +2806,8 @@ return;
 
             const downloadCropReportBtn = document.getElementById('downloadCropReportBtn');
             if (downloadCropReportBtn) downloadCropReportBtn.addEventListener('click', downloadSelectedCropReport);
+            const downloadCropPdfBtn = document.getElementById('downloadCropPdfBtn');
+            if (downloadCropPdfBtn) downloadCropPdfBtn.addEventListener('click', downloadSelectedCropPdf);
             const shareCropReportBtn = document.getElementById('shareCropReportBtn');
             if (shareCropReportBtn) shareCropReportBtn.addEventListener('click', shareSelectedCropReport);
 
